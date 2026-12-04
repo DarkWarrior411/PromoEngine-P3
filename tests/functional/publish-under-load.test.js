@@ -95,4 +95,49 @@ describe('publish a new rule version under quote load, two replica processes', (
       expect(rep.body.ruleSetVersion).toBe(v1);
     }
   }, 120000);
+
+  test('rapid sequential publications preserve monotonic ordering and converge across replicas', async () => {
+    const pubs = await Promise.all([
+      publish(urls[0], rulesFor('_R1', 1500)),
+      publish(urls[1], rulesFor('_R2', 2500)),
+      publish(urls[0], rulesFor('_R3', 3500)),
+    ]);
+    const versions = pubs.map((p) => p.version).sort((a, b) => a - b);
+    expect(new Set(versions).size).toBe(3);
+    const latest = versions[versions.length - 1];
+    await waitForVersion(urls, latest);
+    for (const u of urls) {
+      const q = await http(u, 'POST', '/quotes', body(999));
+      expect(q.status).toBe(201);
+      expect(q.body.ruleSetVersion).toBe(latest);
+    }
+  }, 60000);
+
+  test('unavailable replica does not block publish; recovered replica converges and replays old quotes', async () => {
+    const oldQuote = await http(urls[0], 'POST', '/quotes', body(777));
+    expect(oldQuote.status).toBe(201);
+    const oldVersion = oldQuote.body.ruleSetVersion;
+
+    // Stop both replicas, then start only replica 1 while replica 2 is unavailable.
+    await replicas.stop();
+    replicas = await startReplicas([25331]);
+    const nextPub = await publish('http://localhost:25331', rulesFor('_REC', 4500));
+    await waitForVersion(['http://localhost:25331'], nextPub.version);
+
+    // Bring replica 2 back up; it must converge to the latest version and still replay the old quote.
+    const r2 = await startReplicas([25332]);
+    try {
+      await waitForVersion(r2.urls, nextPub.version);
+      const q2 = await http(r2.urls[0], 'POST', '/quotes', body(778));
+      expect(q2.status).toBe(201);
+      expect(q2.body.ruleSetVersion).toBe(nextPub.version);
+
+      const rep = await http(r2.urls[0], 'GET', `/quotes/${oldQuote.body.quoteId}/replay`);
+      expect(rep.status).toBe(200);
+      expect(rep.body.matchesOriginal).toBe(true);
+      expect(rep.body.ruleSetVersion).toBe(oldVersion);
+    } finally {
+      await r2.stop();
+    }
+  }, 60000);
 });

@@ -1,5 +1,22 @@
 // Trusted visit source (spec 4.2): rows in the visits table.
 
+/** Record a customer visit at a branch. Uses DB clock when visitedAt is omitted. */
+export async function recordVisit(db, { customerId, branchId, visitedAt = null }) {
+  const { rows } = await db.query(
+    `INSERT INTO visits (customer_id, branch_id, visited_at)
+     VALUES ($1, $2, COALESCE($3::timestamptz, now()))
+     RETURNING id, customer_id, branch_id, visited_at`,
+    [customerId, branchId, visitedAt],
+  );
+  const r = rows[0];
+  return {
+    id: Number(r.id),
+    customerId: r.customer_id,
+    branchId: r.branch_id,
+    visitedAt: r.visited_at.toISOString(),
+  };
+}
+
 /** Visits of the customer in the UTC calendar month of asOf. The count includes the current visit if it is recorded. */
 export async function countInUtcMonth(db, customerId, asOfIso) {
   const d = new Date(asOfIso);

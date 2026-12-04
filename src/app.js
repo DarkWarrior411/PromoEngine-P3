@@ -5,6 +5,7 @@ import { createErrorHandler, notFoundHandler } from './middleware/error-handler.
 import { createRulesRouter } from './routes/rules.routes.js';
 import { createQuotesRouter } from './routes/quotes.routes.js';
 import { createOrdersRouter } from './routes/orders.routes.js';
+import { createVisitsRouter } from './routes/visits.routes.js';
 import { createLogger } from './utils/logger.js';
 
 /** Build the Express app. Tests call this directly; server.js adds listen and shutdown. */
@@ -32,6 +33,7 @@ export function createApp({ pool, snapshots, services = {}, config }) {
   if (services.ruleSets) app.use('/api/v1', createRulesRouter(services.ruleSets));
   if (services.quotes) app.use('/api/v1', createQuotesRouter({ quotes: services.quotes, config }));
   if (services.redemption) app.use('/api/v1', createOrdersRouter(services.redemption));
+  if (services.visits) app.use('/api/v1', createVisitsRouter(services.visits));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
