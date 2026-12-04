@@ -28,11 +28,11 @@ repositories (SQL) -> PostgreSQL 16 | workers: claim-expiry
 
 ## Consistency Model and Version Activation
 
-Snapshot activation is **atomic per request/replica with bounded propagation** (not simultaneous cutover):
+Snapshot activation is **atomic per replica with bounded propagation** (not simultaneous global cutover across all replicas):
 
-1. Publish runs in one transaction (`FOR UPDATE` on `system_config`): validates rules, assigns monotonic version, updates pointer, and queues `NOTIFY rule_set_published`.
-2. Each replica listens on a dedicated connection, verifies hash/rules, compiles the immutable snapshot, and atomically swaps one reference (only if `active.version > snap.version`). A 1 s poll recovers missed notifications.
-3. Quote creation reads the active reference once and records `rule_set_version`, so a quote never mixes rule versions. Unavailable replicas do not block publish and converge upon reconnect.
+1. Publish runs in one transaction (`FOR UPDATE` on `system_config`): validates rules, assigns a monotonic version, updates the active pointer, and queues `NOTIFY rule_set_published`.
+2. Each replica listens on a dedicated connection, verifies the content hash and rules, compiles the immutable snapshot, and atomically swaps one in-memory reference (only when `active.version > snap.version`, preventing stale-version regressions under rapid publishes). A `1 s` fallback poll recovers missed notifications.
+3. **Per-quote vs. cross-replica guarantee**: Every individual quote reads `snapshots.current()` once and records `rule_set_version`, so **a quote always evaluates one complete, immutable rule version** and never mixes versions. Across replicas, **both replicas do not switch simultaneously**; instead, propagation is bounded by `NOTIFY`/poll latency, and unavailable replicas do not block publication and converge automatically upon reconnect. Historical versions remain immutable in PostgreSQL for replay.
 
 ## Best-Price Algorithm, Semantics, and Trace
 

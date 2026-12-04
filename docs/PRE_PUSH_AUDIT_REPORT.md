@@ -42,7 +42,7 @@
   - Responses: `6,069` | Throughput: `202.3 rps` | Error rate: `0%` (`0` non-2xx, `0` errors, `0` timeouts)
   - Latency: `p50 = 19.30 ms`, `p95 = 70.15 ms` (vs `82.8 ms` earlier; `< 50 ms` target remains **UNMET**), `p99 = 180.06 ms`, `max = 626.04 ms`
   - System utilization: CPU `66.7%`, Memory `13,808 / 16,052 MiB` (free memory `2,367 -> 2,244 MiB`)
-  - Bottleneck & next optimization: pure `priceCart()` is `0.363 ms` (p50) / `1.134 ms` (p95); bottleneck is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention across 4 shared vCPUs. Next optimization: decouple/batch quote persistence (`synchronous_commit = off` or async quote writer) and separate DB/load-generator hosts.
+  - Bottleneck & next optimization: pure `priceCart()` (`node harness/profile-quote.mjs`) is `0.363 ms` (p50) / `1.134 ms` (p95); bottleneck is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention across 4 shared vCPUs. Next optimization: decouple/batch quote persistence (`synchronous_commit = off` or async quote writer) and separate DB/load-generator hosts.
 
 ### Docker Verification
 - Isolated project `promoengine-audit` (`ports 13001/13002`, volume `promoengine-audit_pgdata`) passed every check with exit code `0` and left `promoengine_pgdata` untouched.

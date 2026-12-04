@@ -61,8 +61,6 @@ The app does not load `.env` directly. Docker Compose reads `.env`; copy `.env.e
 
 ## Run without Docker
 
-This machine has no Docker. These steps were tested here.
-
 ```
 npm run dev:db
 ```
@@ -85,9 +83,8 @@ There is no separate migration step.
 docker compose up --build
 ```
 
-This starts one PostgreSQL 16 and two app replicas (ports 3001 and 3002).
-**Docker Compose was verified (`docker compose up --build -d`, ports `3001` and `3002`, cross-replica convergence, restart, and persistent state across `down`/`up -d`).** Set `POSTGRES_PASSWORD` in `.env` (or your shell) before running `docker compose`.
-Treat them as untested. The two-replica behavior was tested with two real Node processes instead (see Tests).
+This starts one PostgreSQL 16 (`db` with persistent `pgdata` volume) and two app replicas (`app1` on port `3001`, `app2` on port `3002`).
+**Docker Compose was independently verified end-to-end** (`docker compose up --build -d`, `/api/v1/health` on both replicas, cross-replica rule publication convergence, quote/replay/redeem/confirm/cancel, `app2` restart, rapid publish ordering with unavailable-replica recovery, and persistent database state across `docker compose down` / `up -d`). Set `POSTGRES_PASSWORD` in `.env` (copy `.env.example` to `.env`) before running `docker compose`.
 
 ## API examples
 
@@ -178,7 +175,7 @@ Measured result (`docs/load-results.txt`, post-optimization single replica, 30 s
 | max | 626.04 ms |
 | Errors, timeouts, non-2xx | 0 |
 
-Profiling (`scratch/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms` (p50) and `1.13 ms` (p95) on 30-line / 500-rule carts; the bottleneck at 200 rps on this 4-vCPU machine (`12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`, CPU `66.7%`, Mem `13,808/16,052 MiB`) is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared with `embedded-postgres` and `autocannon`. Next optimization: decouple/batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) and separate DB/load-generator hosts. Details are in `docs/design.md`.
+Profiling (`node harness/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms` (p50) and `1.13 ms` (p95) on 30-line / 500-rule carts; the bottleneck at 200 rps on this 4-vCPU machine (`12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`, CPU `66.7%`, Mem `13,808/16,052 MiB`) is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared with `embedded-postgres` and `autocannon`. Next optimization: decouple/batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) and separate DB/load-generator hosts. Details are in `docs/design.md`.
 
 ## Known limits and scope cuts
 
@@ -190,8 +187,7 @@ Profiling (`scratch/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms`
 - Docker Compose deployment verified (`docker compose up --build -d`, `app1` on `3001`, `app2` on `3002`, persistent `pgdata` volume).
 - The load test ran on two local processes, not on Docker Compose.
 - Quote `asOf` uses the app clock. Claim windows use the database clock.
-- Consistency: each replica swaps its snapshot atomically. Replicas learn of a new version by NOTIFY or the 1 s poll.
-  For a short time, two replicas can use different versions. A quote never mixes versions.
+- Consistency model: immutable rule snapshots with **atomic activation within each replica and bounded propagation** (not simultaneous global cutover). Each quote reads `snapshots.current()` once and stores `rule_set_version`, so a quote never mixes versions. Replicas learn of new versions via PostgreSQL `LISTEN/NOTIFY` plus a `1 s` fallback poll, preserve monotonic ordering (`active.version > snap.version`), and recover on reconnect if temporarily unavailable.
 - One currency per deployment. No multi-currency.
 - No authentication. Admin routes are open. There is no UI.
 - A redeem can hit a deadlock in theory. It retries once. A second deadlock returns 500. It was not seen in tests.

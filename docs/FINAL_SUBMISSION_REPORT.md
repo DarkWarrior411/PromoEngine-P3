@@ -35,7 +35,7 @@
 - **Environment**: `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32 10.0.26300, node v22.20.0` (single replica sharing 4 vCPUs with `embedded-postgres` and `autocannon`).
 - **Workload**: 30 cart lines, 500 active rules, 5,000 products, 200 rps target, 30 s duration, 20 connections.
 - **Measured (`docs/load-results.txt`)**: `6,069` responses, `202.3` rps, `0` non-2xx/errors/timeouts, `p50: 19.30 ms`, `p95: 70.15 ms`, `p99: 180.06 ms`, `max: 626.04 ms`, CPU `66.7%`, Memory `13,808 / 16,052 MiB`.
-- **Comparison with Aptos target (`p95 < 50 ms`)**: **Unmet** on this 4-vCPU single-replica host (improved from `82.8 ms` to `70.15 ms`). Profiling proves pure `priceCart()` takes **`0.363 ms` (p50) / `1.134 ms` (p95)**; the bottleneck is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared across 4 vCPUs. Next concrete optimization: decouple/batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) and run DB/load generator on separate cores.
+- **Comparison with Aptos target (`p95 < 50 ms`)**: **Unmet** on this 4-vCPU single-replica host (improved from `82.8 ms` to `70.15 ms`). Profiling (`node harness/profile-quote.mjs`) proves pure `priceCart()` takes **`0.363 ms` (p50) / `1.134 ms` (p95)**; the bottleneck is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared across 4 vCPUs. Next concrete optimization: decouple/batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) and run DB/load generator on separate cores.
 
 ## D. Known Limitations
 
@@ -45,6 +45,7 @@
 
 ## E. Submission Confirmation
 
-- **GitHub Repository**: `https://github.com/DarkWarrior411/PromoEngine-P3` (branch `main`).
-- **Final ZIP**: `KumarAadarshSuman_P3.zip` (single top-level `PromoEngine/` directory; excludes `node_modules/`, `.env`, `.git/`, `.claude/`, `CLAUDE.md`, `plans/`, `temp/`, `*.zip`).
-- **Design PDF**: `docs/design.pdf` (**2 pages**, verified via `/Count 2`).
+- **Documentation verification**: `README.md`, `docs/design.md`, `docs/design.pdf` (2 pages, formatted table, no local paths/timestamps), `docs/decisions.md`, `docs/release-checklist.md`, and `harness/README.md` reconciled; `harness/profile-quote.mjs` included.
+- **GitHub Repository**: `https://github.com/DarkWarrior411/PromoEngine-P3` (branch `main`, latest pushed commit `a256ebb541bae9f9f18b5eaf7674892d3be4f42a`; local doc/ZIP polish committed separately without auto-pushing).
+- **Final ZIP**: `KumarAadarshSuman_P3.zip` (single top-level `PromoEngine/` directory; excludes `.git/`, `.env`, `node_modules/`, `.npm-cache/`, `.claude/`, `CLAUDE.md`, `plans/`, `temp/`, `*.bundle`, `*.zip`; verified via `tar -tf` and clean extraction).
+- **Design PDF**: `docs/design.pdf` (**2 pages**, verified visually and via `/Count 2`).

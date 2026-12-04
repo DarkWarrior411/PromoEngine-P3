@@ -38,7 +38,7 @@ Each entry gives the choice, the reason, and the rejected options. Newest topics
 
 ## Consistency and redemption
 
-- **Atomic snapshot activation per replica with bounded propagation.** Publish is one transaction plus NOTIFY. A replica loads, compiles, and then swaps one reference. A 1 s poll is the fallback.
+- **Atomic snapshot activation per replica with bounded propagation (not simultaneous global cutover).** Publish is one transaction (`FOR UPDATE` on `system_config`) plus `NOTIFY`. Each replica loads, verifies, compiles, and swaps one immutable snapshot reference. A `1 s` poll is the fallback. Every quote uses one complete immutable version (never mixing versions); across replicas, propagation is bounded and unavailable replicas converge on reconnect.
 - **A snapshot swaps only for a strictly higher version.**
 - **Quote `asOf` uses the app clock.** It is stored in the quote context, so replay does not query again. Claim windows use the database clock.
 - **Client `visitsThisMonth` and `asOf` are ignored** unless `TRUST_CLIENT_CONTEXT=true`.
