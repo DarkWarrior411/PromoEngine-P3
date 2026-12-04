@@ -1,0 +1,25 @@
+{
+  "expect": {
+    "path": "rules[0].effect.amountMinor",
+    "code": "OUT_OF_RANGE"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": false,
+      "exclusivityGroup": null,
+      "id": "R_FIX",
+      "type": "ITEM_FIXED",
+      "conditions": {
+        "categoryIds": [
+          "APPAREL"
+        ]
+      },
+      "effect": {
+        "amountMinor": -1
+      }
+    }
+  ]
+}

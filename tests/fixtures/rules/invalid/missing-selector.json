@@ -1,0 +1,21 @@
+{
+  "expect": {
+    "path": "rules[0].conditions",
+    "code": "SELECTOR_EMPTY"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": false,
+      "exclusivityGroup": null,
+      "id": "R_PCT",
+      "type": "ITEM_PERCENT",
+      "conditions": {},
+      "effect": {
+        "basisPoints": 4000
+      }
+    }
+  ]
+}

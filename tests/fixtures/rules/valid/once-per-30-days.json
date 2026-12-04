@@ -1,0 +1,23 @@
+[
+  {
+    "name": "n",
+    "priority": 1,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": null,
+    "id": "R_ONCE",
+    "type": "ONCE_PER_30_DAYS",
+    "effectType": "ITEM_PERCENT",
+    "conditions": {
+      "productIds": [
+        "SHIRT"
+      ],
+      "customerLimit": {
+        "periodDays": 30
+      }
+    },
+    "effect": {
+      "basisPoints": 2000
+    }
+  }
+]

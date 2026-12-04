@@ -1,0 +1,12 @@
+node_modules
+.npm-cache
+venv
+temp
+data
+.env
+coverage
+tests
+plans
+*.pdf
+.claude
+.git

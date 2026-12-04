@@ -1,0 +1,40 @@
+# Two identical replicas and one database. Not run in the build environment (no Docker there).
+x-app: &app
+  build: .
+  depends_on:
+    db:
+      condition: service_healthy
+  environment: &app-env
+    DATABASE_URL: postgres://promo:promo@db:5432/promo
+    LOG_LEVEL: info
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: promo
+      POSTGRES_PASSWORD: promo
+      POSTGRES_DB: promo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promo -d promo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app1:
+    <<: *app
+    environment:
+      <<: *app-env
+      PORT: "3001"
+      REPLICA_ID: app1
+    ports:
+      - "3001:3001"
+
+  app2:
+    <<: *app
+    environment:
+      <<: *app-env
+      PORT: "3002"
+      REPLICA_ID: app2
+    ports:
+      - "3002:3002"

@@ -1,0 +1,213 @@
+# PromoEngine
+
+PromoEngine is a promotion and pricing service. It is project P3 of the Aptos assessment.
+It takes a cart and returns the lowest valid total. It also returns a trace that explains each choice.
+
+## What it does
+
+- It prices a cart with an exact branch and bound search. It does not use a greedy method.
+- It supports five effect types: item percent, item fixed, buy X get Y, bundle price, and order threshold.
+  Two wrapper types add customer conditions: Nth visit and once per 30 days.
+- It splits order discounts with the largest remainder method. The parts always add up to the total.
+- Admins publish immutable rule versions. Each replica swaps to the new version in one atomic step.
+- A quote stores its rule version and context. A replay gives the same result.
+- Redemption reserves, confirms, or cancels a promotion claim. The 30-day limit holds across replicas.
+
+There is no UI. The API is JSON over HTTP under `/api/v1`.
+
+## Stack and prerequisites
+
+- Node.js 22 or newer. ES modules.
+- Express 5, `pg` 8, Zod 3. No ORM.
+- PostgreSQL 16.
+- Jest 29 and Supertest for tests. ESLint 9 for lint.
+- Docker is optional (see "Docker" below).
+
+## Setup
+
+```
+npm ci
+```
+
+The repo keeps the npm cache in `.npm-cache/` (see `.npmrc`).
+
+### Environment variables
+
+The app reads these variables. Only `DATABASE_URL` is required.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | none | PostgreSQL connection string |
+| `PORT` | 3001 | HTTP port |
+| `REPLICA_ID` | local | Name of this replica (shown in `/health`) |
+| `LOG_LEVEL` | info | debug, info, warn, error, silent |
+| `CURRENCY`, `CURRENCY_EXPONENT` | INR, 2 | A quote with another currency gets 422 |
+| `PG_POOL_MAX` | 10 | Pool size |
+| `PRICING_WORKERS` | cores - 1 | Pricing threads. 0 prices in-process |
+| `POLL_MS` | 1000 | Fallback poll of the active version |
+| `QUOTE_TTL_MINUTES` | 30 | Quote lifetime |
+| `CLAIM_TTL_SECONDS` | 900 | Lifetime of a pending claim |
+| `EXPIRY_INTERVAL_MS` | 30000 | Claim expiry worker period |
+| `TRUST_CLIENT_CONTEXT` | false | Accept `visitsThisMonth` and `asOf` from the client |
+| `MAX_LINES`, `MAX_QTY_PER_LINE`, `MAX_UNITS` | 100, 1000, 500 | Cart limits |
+| `MAX_UNIT_PRICE_MINOR` | 10000000000 | Unit price limit |
+| `MAX_RULES`, `MAX_CANDIDATES` | 2000, 5000 | Rule and candidate limits |
+| `MAX_SEARCH_NODES` | 1000000 | Search limit. A cart over the limit gets 422 |
+| `BODY_LIMIT`, `ADMIN_BODY_LIMIT` | 256kb, 5mb | JSON body limits |
+
+There is no `.env` loader. Set the variables in the shell.
+
+## Run without Docker
+
+This machine has no Docker. These steps were tested here.
+
+```
+npm run dev:db
+```
+
+This starts a local PostgreSQL from `node_modules` (data in `data/pg`) and prints a `DATABASE_URL`.
+Do not run it as Windows Administrator. `initdb` refuses to run there.
+In a second shell, set `DATABASE_URL` and start the app:
+
+```
+npm start
+```
+
+The server runs migrations and seeds a first rule set when the database is empty.
+It does this under an advisory lock, so two replicas can start together.
+There is no separate migration step.
+
+## Docker
+
+```
+docker compose up --build
+```
+
+This starts one PostgreSQL 16 and two app replicas (ports 3001 and 3002).
+**Docker is not installed on the build machine. `Dockerfile` and `docker-compose.yml` were never run.**
+Treat them as untested. The two-replica behavior was tested with two real Node processes instead (see Tests).
+
+## API examples
+
+Set `B=http://localhost:3001/api/v1`. Admin routes have no authentication. Do not expose them.
+
+Publish a rule set (create, put rules, validate, publish):
+
+```
+curl -X POST $B/admin/rule-sets -H 'content-type: application/json' -d '{"name":"spring"}'
+curl -X PUT  $B/admin/rule-sets/<id>/rules -H 'content-type: application/json' \
+  -d '{"rules":[{"id":"R1","name":"10 off shirts","type":"ITEM_PERCENT","priority":10,"active":true,"stackable":false,"conditions":{"productIds":["SHIRT"]},"effect":{"basisPoints":1000}}]}'
+curl -X POST $B/admin/rule-sets/<id>/validate
+curl -X POST $B/admin/rule-sets/<id>/publish -H 'Idempotency-Key: pub-1'
+```
+
+Quote (a quote never takes a claim):
+
+```
+curl -X POST $B/quotes -H 'content-type: application/json' -d '{
+  "customerId":"C1","branchId":"B1",
+  "cart":{"lines":[{"lineId":"L1","productId":"SHIRT","categoryId":"APPAREL","quantity":2,"unitPriceMinor":2000}]}}'
+```
+
+Read and replay a quote:
+
+```
+curl $B/quotes/<quoteId>
+curl $B/quotes/<quoteId>/replay
+```
+
+Redeem, confirm, cancel, refund preview:
+
+```
+curl -X POST $B/quotes/<quoteId>/redeem -H 'Idempotency-Key: r-1'
+curl -X POST $B/orders/<orderId>/confirm -H 'Idempotency-Key: c-1'
+curl -X POST $B/orders/<orderId>/cancel -H 'Idempotency-Key: x-1'
+curl -X POST $B/orders/<orderId>/refund-preview -H 'content-type: application/json' -d '{"unitIds":["L1#1"]}'
+```
+
+Health: `GET $B/health` returns the replica ID and the active snapshot version. It returns 503 when the database is down.
+
+## Tests
+
+| Command | What it runs | Needs PostgreSQL |
+|---|---|---|
+| `npm test` | unit and integration | integration only |
+| `npm run test:unit` | unit | no |
+| `npm run test:integration` | integration | yes |
+| `npm run test:functional` | two real replica processes | yes |
+| `npm run harness` | 40 golden carts, invariants, oracle check | no |
+| `npm run lint` | ESLint | no |
+
+The tests never read `DATABASE_URL`, because they wipe their database. Set `TEST_DATABASE_URL` to use your own PostgreSQL.
+Its database name must end in `_test`, or the run stops. If it is not set, the tests start `embedded-postgres` in `temp/pg-test/`.
+That needs no Docker. If a killed run keeps port 25329, set `TEST_PG_PORT` to another port. Test ports are 25329 to 25332. (Windows reserves 54309 to 54408.)
+Single test: `npx jest tests/units/optimizer.test.js -t "name"`.
+
+Final run results are in `plans/promoengine/release-checklist.md`.
+
+## Harness and load test
+
+The `harness/` folder is test tooling. `src/` never imports it. See `harness/README.md`.
+The 40 golden carts were written for this project. They are not an Aptos file.
+
+```
+npm run load
+```
+
+The app must run first. The profile is 30 lines per cart, 500 rules, 5000 products, 200 requests per second for 30 s, one replica.
+For two replicas, start two servers (ports 25331 and 25332, same database). Then run `npm run load -- --urls http://localhost:25331,http://localhost:25332`. The rate is split between the replicas.
+
+Measured result (`temp/promoengine/load-results.txt`, default pricing pool):
+
+| Metric | Value |
+|---|---|
+| Responses | 6000 |
+| Throughput | 200 rps (target 200) |
+| p50 | 17.7 ms |
+| p95 | 28.6 ms (target 50 ms met) |
+| p99 | 43.0 ms |
+| max | 195.9 ms |
+| Errors, timeouts, non-2xx | 0 |
+
+Two replicas (same profile, 200 rps in total, 5 pricing workers each):
+
+| Metric | Value |
+|---|---|
+| Responses | 6000 |
+| Throughput | 200 rps (target 200) |
+| p50 | 12.3 ms |
+| p95 | 18.6 ms (target 50 ms met) |
+| p99 | 28.5 ms |
+| max | 321.2 ms |
+| Errors, timeouts, non-2xx | 0 |
+| Convergence | Both replicas reported snapshot version 16 in /health after the publish. |
+
+Before the optimizer bound fix and the worker pool: p50 29.3 ms, p95 155.1 ms, p99 441.8 ms, 187.7 rps. Details are in `docs/design.md`.
+The machine: Intel i5-12450HX, 15.7 GiB, Windows 11, Node 22.12.
+
+## Known limits and scope cuts
+
+- `stackable: true` is valid only on order-threshold rules. A quote uses at most one order rule.
+  Item rules do not stack with each other. An item rule with `stackable: true` fails validation (`STACKING_NOT_SUPPORTED_FOR_TYPE`).
+- A cart with too large a search gets 422 (`ComplexityError`) after `MAX_SEARCH_NODES` nodes.
+  The service never returns a best-so-far price. Dense carts can hit this limit.
+- Dense catalogs (for example 300 products, 500 rules) still hit the node limit and return 422.
+- Docker files were never run. Docker is not installed here.
+- The load test ran on two local processes, not on Docker Compose.
+- Quote `asOf` uses the app clock. Claim windows use the database clock.
+- Consistency: each replica swaps its snapshot atomically. Replicas learn of a new version by NOTIFY or the 1 s poll.
+  For a short time, two replicas can use different versions. A quote never mixes versions.
+- One currency per deployment. No multi-currency.
+- No authentication. Admin routes are open. There is no UI.
+- A redeem can hit a deadlock in theory. It retries once. A second deadlock returns 500. It was not seen in tests.
+
+## With another week
+
+- Make the optimizer bound aware of exclusivity groups. This should cut nodes on dense carts.
+- Move pricing to worker threads so one slow cart cannot block others.
+- Add item stacking with a clear order of effects.
+- Run Compose. The load test already ran on two local processes.
+- Add authentication for admin routes.
+- Add multi-currency.
+
+More detail: `docs/design.md` and `docs/decisions.md`.

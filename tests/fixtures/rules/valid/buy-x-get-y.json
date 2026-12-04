@@ -1,0 +1,29 @@
+[
+  {
+    "name": "n",
+    "priority": 1,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": "APPAREL",
+    "id": "R_B2G1",
+    "type": "BUY_X_GET_Y",
+    "conditions": {
+      "buy": {
+        "productIds": [
+          "SHIRT"
+        ],
+        "quantity": 2
+      },
+      "get": {
+        "productIds": [
+          "CAP"
+        ],
+        "quantity": 1,
+        "selection": "CHEAPEST"
+      }
+    },
+    "effect": {
+      "discountBasisPoints": 10000
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "expect": {
+    "path": "rules[0].stackable",
+    "code": "STACKING_NOT_SUPPORTED_FOR_TYPE"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": true,
+      "exclusivityGroup": null,
+      "id": "R_PCT",
+      "type": "ITEM_PERCENT",
+      "conditions": {
+        "productIds": [
+          "SHIRT"
+        ]
+      },
+      "effect": {
+        "basisPoints": 4000
+      }
+    }
+  ]
+}

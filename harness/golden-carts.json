@@ -1,0 +1,2796 @@
+{
+  "note": "Authored for this project; not Aptos-supplied",
+  "cases": [
+    {
+      "id": "G01",
+      "title": "Aptos reference: 5000 cart; B2G1 saves 1000, 40% off both shirts saves 1600; optimum 3400, greedy 4000",
+      "tags": [
+        "greedy",
+        "bxgy",
+        "percent"
+      ],
+      "rules": [
+        {
+          "id": "B2G1",
+          "name": "B2G1",
+          "type": "BUY_X_GET_Y",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "buy": {
+              "productIds": [
+                "SHIRT"
+              ],
+              "quantity": 2
+            },
+            "get": {
+              "selection": "CHEAPEST",
+              "productIds": [
+                "CAP"
+              ],
+              "quantity": 1
+            }
+          },
+          "effect": {
+            "discountBasisPoints": 10000
+          }
+        },
+        {
+          "id": "SHIRT40",
+          "name": "SHIRT40",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "SHIRT"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "SHIRT",
+            "categoryId": "APPAREL",
+            "quantity": 2,
+            "unitPriceMinor": 2000
+          },
+          {
+            "lineId": "L2",
+            "productId": "CAP",
+            "categoryId": "ACC",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 3400,
+      "expectedAppliedRuleIds": [
+        "SHIRT40"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G02",
+      "title": "Bundle A+B at 1000 saves 500 but blocks 40% on A (320) and 40% on B (280) = 600; optimum 1500-600=900, greedy 1000",
+      "tags": [
+        "greedy",
+        "bundle",
+        "percent"
+      ],
+      "rules": [
+        {
+          "id": "BUN",
+          "name": "BUN",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 1000
+          }
+        },
+        {
+          "id": "IA",
+          "name": "IA",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4000
+          }
+        },
+        {
+          "id": "IB",
+          "name": "IB",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 800
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 700
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 900,
+      "expectedAppliedRuleIds": [
+        "IA",
+        "IB"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G03",
+      "title": "BxGy buy A get B free saves 600 and claims both; 50% on A (500) + 50% on B (300) = 800; optimum 1600-800=800, greedy 1000",
+      "tags": [
+        "greedy",
+        "bxgy",
+        "percent"
+      ],
+      "rules": [
+        {
+          "id": "BXG",
+          "name": "BXG",
+          "type": "BUY_X_GET_Y",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "buy": {
+              "productIds": [
+                "A"
+              ],
+              "quantity": 1
+            },
+            "get": {
+              "selection": "CHEAPEST",
+              "productIds": [
+                "B"
+              ],
+              "quantity": 1
+            }
+          },
+          "effect": {
+            "discountBasisPoints": 10000
+          }
+        },
+        {
+          "id": "HA",
+          "name": "HA",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        },
+        {
+          "id": "HB",
+          "name": "HB",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 600
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 800,
+      "expectedAppliedRuleIds": [
+        "HA",
+        "HB"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G04",
+      "title": "Buy A get B or C free (tied cheapest 600): free B saves 600 and blocks 50% on B (300); free C (600) + 300 = 900; optimum 2200-900=1300, greedy 1600",
+      "tags": [
+        "greedy",
+        "bxgy"
+      ],
+      "rules": [
+        {
+          "id": "X",
+          "name": "X",
+          "type": "BUY_X_GET_Y",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "buy": {
+              "productIds": [
+                "A"
+              ],
+              "quantity": 1
+            },
+            "get": {
+              "selection": "CHEAPEST",
+              "productIds": [
+                "B",
+                "C"
+              ],
+              "quantity": 1
+            }
+          },
+          "effect": {
+            "discountBasisPoints": 10000
+          }
+        },
+        {
+          "id": "Y",
+          "name": "Y",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 600
+          },
+          {
+            "lineId": "L3",
+            "productId": "C",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 600
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1300,
+      "expectedAppliedRuleIds": [
+        "X",
+        "Y"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G05",
+      "title": "Bundle A+B+C at 1000 saves 500 and blocks bundles A+B at 600 and C+D at 600 (400 each); optimum 2000-800=1200, greedy 1500",
+      "tags": [
+        "greedy",
+        "bundle"
+      ],
+      "rules": [
+        {
+          "id": "BIG",
+          "name": "BIG",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "C"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 1000
+          }
+        },
+        {
+          "id": "S1",
+          "name": "S1",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 600
+          }
+        },
+        {
+          "id": "S2",
+          "name": "S2",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "C"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "D"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 600
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          },
+          {
+            "lineId": "L3",
+            "productId": "C",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          },
+          {
+            "lineId": "L4",
+            "productId": "D",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1200,
+      "expectedAppliedRuleIds": [
+        "S1",
+        "S2"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G06",
+      "title": "POST basis: 30% on A saves 900 but net 4100 < 4500 so order 800 is lost; 10% on A (300) keeps net 4700 and order 800 = 1100; optimum 5000-1100=3900, greedy 4100",
+      "tags": [
+        "greedy",
+        "order",
+        "basis"
+      ],
+      "rules": [
+        {
+          "id": "I1",
+          "name": "I1",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 3000
+          }
+        },
+        {
+          "id": "I2",
+          "name": "I2",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": true,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 4500
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 800
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 3000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 2000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 3900,
+      "expectedAppliedRuleIds": [
+        "I2",
+        "ORD"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G07",
+      "title": "Group G: 50% on A (500) blocks 40% on B (400) in the same group; group H: 45% on A (450). Y+Z = 850 beats X = 500; optimum 2000-850=1150, greedy 1500",
+      "tags": [
+        "greedy",
+        "exclusivity"
+      ],
+      "rules": [
+        {
+          "id": "X",
+          "name": "X",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G",
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        },
+        {
+          "id": "Y",
+          "name": "Y",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G",
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4000
+          }
+        },
+        {
+          "id": "Z",
+          "name": "Z",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "H",
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4500
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1150,
+      "expectedAppliedRuleIds": [
+        "Y",
+        "Z"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "G08",
+      "title": "Fixed 1200 off a 3x1000 line beats 50% per unit locally (500 each application) but 3 units give 1500; optimum 3000-1500=1500, greedy 1800",
+      "tags": [
+        "greedy",
+        "fixed",
+        "percent"
+      ],
+      "rules": [
+        {
+          "id": "FIX",
+          "name": "FIX",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "TEE"
+            ]
+          },
+          "effect": {
+            "amountMinor": 1200,
+            "applyTo": "LINE"
+          }
+        },
+        {
+          "id": "PCT",
+          "name": "PCT",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "TEE"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "TEE",
+            "categoryId": "C",
+            "quantity": 3,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1500,
+      "expectedAppliedRuleIds": [
+        "PCT"
+      ],
+      "greedyFailure": true
+    },
+    {
+      "id": "X01",
+      "title": "Exclusivity: best valid saving only; 30% on P2 (300) beats 20% on P1 (200); total 2000-300=1700",
+      "tags": [
+        "exclusivity"
+      ],
+      "rules": [
+        {
+          "id": "A",
+          "name": "A",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G",
+          "conditions": {
+            "productIds": [
+              "P1"
+            ]
+          },
+          "effect": {
+            "basisPoints": 2000
+          }
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G",
+          "conditions": {
+            "productIds": [
+              "P2"
+            ]
+          },
+          "effect": {
+            "basisPoints": 3000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "P1",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "P2",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1700,
+      "expectedAppliedRuleIds": [
+        "B"
+      ],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "A": "EXCLUSIVE_WITH:B"
+      }
+    },
+    {
+      "id": "X02",
+      "title": "Exact tie, equal priority: 10% (100) vs fixed 100; smaller rule ID T_A wins; total 900",
+      "tags": [
+        "tie"
+      ],
+      "rules": [
+        {
+          "id": "T_B",
+          "name": "T_B",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "T_A",
+          "name": "T_A",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 100,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 900,
+      "expectedAppliedRuleIds": [
+        "T_A"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X03",
+      "title": "Exact tie, T_B has higher priority and wins; total 900",
+      "tags": [
+        "tie"
+      ],
+      "rules": [
+        {
+          "id": "T_B",
+          "name": "T_B",
+          "type": "ITEM_PERCENT",
+          "priority": 5,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "T_A",
+          "name": "T_A",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 100,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 900,
+      "expectedAppliedRuleIds": [
+        "T_B"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X04",
+      "title": "Tie between a bundle (200) and two fixed rules (100+100): equal priority, the longer rule list I1+I2 wins; total 1000",
+      "tags": [
+        "tie",
+        "bundle"
+      ],
+      "rules": [
+        {
+          "id": "B1",
+          "name": "B1",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 1000
+          }
+        },
+        {
+          "id": "I1",
+          "name": "I1",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 100,
+            "applyTo": "UNIT"
+          }
+        },
+        {
+          "id": "I2",
+          "name": "I2",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "amountMinor": 100,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 600
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 600
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1000,
+      "expectedAppliedRuleIds": [
+        "I1",
+        "I2"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X05",
+      "title": "Order discount 1000 over three equal lines allocates 333/333/334; total 3000-1000=2000",
+      "tags": [
+        "order",
+        "allocation"
+      ],
+      "rules": [
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 3000
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 1000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L3",
+            "productId": "D",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 2000,
+      "expectedAppliedRuleIds": [
+        "ORD"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X06",
+      "title": "ITEM_PERCENT qty 5: floor(1999*15%)=299 per unit, 1495 off 9995; total 8500",
+      "tags": [
+        "percent",
+        "qty"
+      ],
+      "rules": [
+        {
+          "id": "P",
+          "name": "P",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1500
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 5,
+            "unitPriceMinor": 1999
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 8500,
+      "expectedAppliedRuleIds": [
+        "P"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X07",
+      "title": "ITEM_FIXED unit qty 4: 150 off each of 4 x 500; total 2000-600=1400",
+      "tags": [
+        "fixed",
+        "qty"
+      ],
+      "rules": [
+        {
+          "id": "F",
+          "name": "F",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 150,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 4,
+            "unitPriceMinor": 500
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1400,
+      "expectedAppliedRuleIds": [
+        "F"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X08",
+      "title": "ITEM_FIXED line qty 3 x 500: 400 off the whole line; total 1500-400=1100",
+      "tags": [
+        "fixed",
+        "qty"
+      ],
+      "rules": [
+        {
+          "id": "F",
+          "name": "F",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 400,
+            "applyTo": "LINE"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 3,
+            "unitPriceMinor": 500
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1100,
+      "expectedAppliedRuleIds": [
+        "F"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X09",
+      "title": "BxGy qty 4 shirts + 2 socks: two applications free sock 300 each; total 4600-600=4000",
+      "tags": [
+        "bxgy",
+        "qty"
+      ],
+      "rules": [
+        {
+          "id": "B2G1",
+          "name": "B2G1",
+          "type": "BUY_X_GET_Y",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "buy": {
+              "productIds": [
+                "SHIRT"
+              ],
+              "quantity": 2
+            },
+            "get": {
+              "selection": "CHEAPEST",
+              "productIds": [
+                "SOCK"
+              ],
+              "quantity": 1
+            }
+          },
+          "effect": {
+            "discountBasisPoints": 10000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "SHIRT",
+            "categoryId": "C",
+            "quantity": 4,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "SOCK",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 300
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 4000,
+      "expectedAppliedRuleIds": [
+        "B2G1"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X10",
+      "title": "Bundle A+B at 1000 with qty 2 each (700 + 600): two bundles save 300 each; total 2600-600=2000",
+      "tags": [
+        "bundle",
+        "qty"
+      ],
+      "rules": [
+        {
+          "id": "BUN",
+          "name": "BUN",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 1000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 700
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 600
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 2000,
+      "expectedAppliedRuleIds": [
+        "BUN"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X11",
+      "title": "Order 10% min 4000 on 5000: 500 off; total 4500",
+      "tags": [
+        "order"
+      ],
+      "rules": [
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 4000
+          },
+          "effect": {
+            "discountType": "PERCENT",
+            "basisPoints": 1000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 3000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 2000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 4500,
+      "expectedAppliedRuleIds": [
+        "ORD"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X12",
+      "title": "Nth-visit hit: visit 3 of rule nth 3, 25% off 2 x 1000 = 500; total 1500",
+      "tags": [
+        "nth-visit"
+      ],
+      "rules": [
+        {
+          "id": "N",
+          "name": "N",
+          "type": "NTH_VISIT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "visit": {
+              "nth": 3
+            }
+          },
+          "effect": {
+            "basisPoints": 2500
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": 3,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1500,
+      "expectedAppliedRuleIds": [
+        "N"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X13",
+      "title": "Nth-visit miss: visit 2 of nth 3, no discount; total 2000",
+      "tags": [
+        "nth-visit"
+      ],
+      "rules": [
+        {
+          "id": "N",
+          "name": "N",
+          "type": "NTH_VISIT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "visit": {
+              "nth": 3
+            }
+          },
+          "effect": {
+            "basisPoints": 2500
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": 2,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 2000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "N": "VISIT_REQUIREMENT_NOT_MET"
+      }
+    },
+    {
+      "id": "X14",
+      "title": "Nth-visit with unknown visit count counts as a miss; total 2000",
+      "tags": [
+        "nth-visit"
+      ],
+      "rules": [
+        {
+          "id": "N",
+          "name": "N",
+          "type": "NTH_VISIT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "visit": {
+              "nth": 3
+            }
+          },
+          "effect": {
+            "basisPoints": 2500
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 2000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "N": "VISIT_REQUIREMENT_NOT_MET"
+      }
+    },
+    {
+      "id": "X15",
+      "title": "Fixed 5000 off two 300 units is capped at the unit price; total 0",
+      "tags": [
+        "cap"
+      ],
+      "rules": [
+        {
+          "id": "F",
+          "name": "F",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 5000,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 300
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 0,
+      "expectedAppliedRuleIds": [
+        "F"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X16",
+      "title": "No promotion matches the cart; total 1700",
+      "tags": [
+        "no-match"
+      ],
+      "rules": [
+        {
+          "id": "P",
+          "name": "P",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "ZZ"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 700
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1700,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false
+    },
+    {
+      "id": "X17",
+      "title": "Many overlaps on two 1000 units: 10/20/30% and fixed 250; best per unit is 300; total 2000-600=1400",
+      "tags": [
+        "overlap"
+      ],
+      "rules": [
+        {
+          "id": "P10",
+          "name": "P10",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "P20",
+          "name": "P20",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 2000
+          }
+        },
+        {
+          "id": "P30",
+          "name": "P30",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 3000
+          }
+        },
+        {
+          "id": "F",
+          "name": "F",
+          "type": "ITEM_FIXED",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "amountMinor": 250,
+            "applyTo": "UNIT"
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 2,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1400,
+      "expectedAppliedRuleIds": [
+        "P30"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X18",
+      "title": "ORIGINAL basis: 30% on A (900) keeps the order rule (min 4500 on original 5000, 800 off); total 5000-1700=3300",
+      "tags": [
+        "order",
+        "basis"
+      ],
+      "rules": [
+        {
+          "id": "I1",
+          "name": "I1",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 3000
+          }
+        },
+        {
+          "id": "I2",
+          "name": "I2",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": true,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 4500,
+            "basis": "ORIGINAL_SUBTOTAL"
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 800
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 3000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 2000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 3300,
+      "expectedAppliedRuleIds": [
+        "I1",
+        "ORD"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X19",
+      "title": "Non-stackable order rule 500 beats 10% item (100) on the same unit; total 500",
+      "tags": [
+        "order",
+        "stacking"
+      ],
+      "rules": [
+        {
+          "id": "I",
+          "name": "I",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 1000
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 500
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 500,
+      "expectedAppliedRuleIds": [
+        "ORD"
+      ],
+      "greedyFailure": true,
+      "expectedRejected": {
+        "I": "WORSE_TOTAL"
+      }
+    },
+    {
+      "id": "X20",
+      "title": "Non-stackable order rule (scope X only, 300) loses to items 500+100; total 2000-600=1400",
+      "tags": [
+        "order",
+        "stacking"
+      ],
+      "rules": [
+        {
+          "id": "IA",
+          "name": "IA",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        },
+        {
+          "id": "IB",
+          "name": "IB",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        },
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 500,
+            "scope": {
+              "categoryIds": [
+                "X"
+              ]
+            }
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 300
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "X",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "Y",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1400,
+      "expectedAppliedRuleIds": [
+        "IA",
+        "IB"
+      ],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "ORD": "WORSE_TOTAL"
+      }
+    },
+    {
+      "id": "X21",
+      "title": "Rule outside its date window is not applicable; total 1000",
+      "tags": [
+        "date"
+      ],
+      "rules": [
+        {
+          "id": "W",
+          "name": "W",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "validFrom": "2027-01-01T00:00:00Z"
+          },
+          "effect": {
+            "basisPoints": 5000
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "W": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "X22",
+      "title": "Inactive rule is ignored; total 1000",
+      "tags": [
+        "inactive"
+      ],
+      "rules": [
+        {
+          "id": "P",
+          "name": "P",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": false,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 5000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false
+    },
+    {
+      "id": "X23",
+      "title": "Once-per-30-days rule available: 50% off 1000; total 500",
+      "tags": [
+        "customer-limit"
+      ],
+      "rules": [
+        {
+          "id": "LIM",
+          "name": "LIM",
+          "type": "ONCE_PER_30_DAYS",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "customerLimit": {
+              "periodDays": 30
+            }
+          },
+          "effect": {
+            "basisPoints": 5000
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 500,
+      "expectedAppliedRuleIds": [
+        "LIM"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X24",
+      "title": "Once-per-30-days rule unavailable (already used): full price 1000 with trace reason",
+      "tags": [
+        "customer-limit"
+      ],
+      "rules": [
+        {
+          "id": "LIM",
+          "name": "LIM",
+          "type": "ONCE_PER_30_DAYS",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ],
+            "customerLimit": {
+              "periodDays": 30
+            }
+          },
+          "effect": {
+            "basisPoints": 5000
+          },
+          "effectType": "ITEM_PERCENT"
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": [
+          "LIM"
+        ]
+      },
+      "expectedTotalMinor": 1000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "LIM": "CUSTOMER_LIMIT_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "X25",
+      "title": "BxGy CHEAPEST on one category: buy B(300) or C(200), free A(100) is the strictly cheapest; total 600-100=500",
+      "tags": [
+        "bxgy",
+        "cheapest"
+      ],
+      "rules": [
+        {
+          "id": "BXG",
+          "name": "BXG",
+          "type": "BUY_X_GET_Y",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "buy": {
+              "categoryIds": [
+                "X"
+              ],
+              "quantity": 1
+            },
+            "get": {
+              "selection": "CHEAPEST",
+              "categoryIds": [
+                "X"
+              ],
+              "quantity": 1
+            }
+          },
+          "effect": {
+            "discountBasisPoints": 10000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "X",
+            "quantity": 1,
+            "unitPriceMinor": 100
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "X",
+            "quantity": 1,
+            "unitPriceMinor": 300
+          },
+          {
+            "lineId": "L3",
+            "productId": "C",
+            "categoryId": "X",
+            "quantity": 1,
+            "unitPriceMinor": 200
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 500,
+      "expectedAppliedRuleIds": [
+        "BXG"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X26",
+      "title": "Three-slot bundle A+B+C at 1500 on 2500; total 1500",
+      "tags": [
+        "bundle"
+      ],
+      "rules": [
+        {
+          "id": "BUN",
+          "name": "BUN",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "C"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 1500
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 800
+          },
+          {
+            "lineId": "L3",
+            "productId": "C",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 700
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1500,
+      "expectedAppliedRuleIds": [
+        "BUN"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X27",
+      "title": "Bundle price above the original total gives no discount; total 1000",
+      "tags": [
+        "bundle",
+        "boundary"
+      ],
+      "rules": [
+        {
+          "id": "BUN",
+          "name": "BUN",
+          "type": "BUNDLE_PRICE",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "items": [
+              {
+                "productIds": [
+                  "A"
+                ],
+                "quantity": 1
+              },
+              {
+                "productIds": [
+                  "B"
+                ],
+                "quantity": 1
+              }
+            ]
+          },
+          "effect": {
+            "bundlePriceMinor": 2000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 500
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1000,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "BUN": "NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "X28",
+      "title": "Order minimum not met (800 < 1000); total 800",
+      "tags": [
+        "order",
+        "boundary"
+      ],
+      "rules": [
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 1000
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 100
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 800
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 800,
+      "expectedAppliedRuleIds": [],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "ORD": "MINIMUM_SPEND_NOT_MET"
+      }
+    },
+    {
+      "id": "X29",
+      "title": "Order minimum exactly met (1000 == 1000) is eligible; 100 off; total 900",
+      "tags": [
+        "order",
+        "boundary"
+      ],
+      "rules": [
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 1000
+          },
+          "effect": {
+            "discountType": "FIXED",
+            "amountMinor": 100
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 900,
+      "expectedAppliedRuleIds": [
+        "ORD"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X30",
+      "title": "Order 20% scoped to category X: scope net 1000 gives 200 off; total 1800",
+      "tags": [
+        "order",
+        "scope"
+      ],
+      "rules": [
+        {
+          "id": "ORD",
+          "name": "ORD",
+          "type": "ORDER_THRESHOLD",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "minimumSubtotalMinor": 500,
+            "scope": {
+              "categoryIds": [
+                "X"
+              ]
+            }
+          },
+          "effect": {
+            "discountType": "PERCENT",
+            "basisPoints": 2000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "X",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "Y",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 1800,
+      "expectedAppliedRuleIds": [
+        "ORD"
+      ],
+      "greedyFailure": false
+    },
+    {
+      "id": "X31",
+      "title": "Two groups: G1 40% on A (400) beats 35% on B (350); G2 20% on C (200) stays; total 3000-600=2400",
+      "tags": [
+        "exclusivity"
+      ],
+      "rules": [
+        {
+          "id": "Ra",
+          "name": "Ra",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G1",
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 4000
+          }
+        },
+        {
+          "id": "Rb",
+          "name": "Rb",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G1",
+          "conditions": {
+            "productIds": [
+              "B"
+            ]
+          },
+          "effect": {
+            "basisPoints": 3500
+          }
+        },
+        {
+          "id": "Rc",
+          "name": "Rc",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": "G2",
+          "conditions": {
+            "productIds": [
+              "C"
+            ]
+          },
+          "effect": {
+            "basisPoints": 2000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L2",
+            "productId": "B",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          },
+          {
+            "lineId": "L3",
+            "productId": "C",
+            "categoryId": "C",
+            "quantity": 1,
+            "unitPriceMinor": 1000
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 2400,
+      "expectedAppliedRuleIds": [
+        "Ra",
+        "Rc"
+      ],
+      "greedyFailure": false,
+      "expectedRejected": {
+        "Rb": "EXCLUSIVE_WITH:Ra"
+      }
+    },
+    {
+      "id": "X32",
+      "title": "Large quantity: 10% off 1000 units of price 100 is 10 each; total 100000-10000=90000",
+      "tags": [
+        "qty",
+        "limits"
+      ],
+      "rules": [
+        {
+          "id": "P",
+          "name": "P",
+          "type": "ITEM_PERCENT",
+          "priority": 1,
+          "active": true,
+          "stackable": false,
+          "exclusivityGroup": null,
+          "conditions": {
+            "productIds": [
+              "A"
+            ]
+          },
+          "effect": {
+            "basisPoints": 1000
+          }
+        }
+      ],
+      "cart": {
+        "lines": [
+          {
+            "lineId": "L1",
+            "productId": "A",
+            "categoryId": "C",
+            "quantity": 1000,
+            "unitPriceMinor": 100
+          }
+        ]
+      },
+      "context": {
+        "asOf": "2026-12-04T10:00:00.000Z",
+        "visitsThisMonth": null,
+        "unavailableRuleIds": []
+      },
+      "expectedTotalMinor": 90000,
+      "expectedAppliedRuleIds": [
+        "P"
+      ],
+      "greedyFailure": false
+    }
+  ]
+}

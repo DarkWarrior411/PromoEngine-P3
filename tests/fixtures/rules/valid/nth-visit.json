@@ -1,0 +1,23 @@
+[
+  {
+    "name": "n",
+    "priority": 1,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": null,
+    "id": "R_NTH",
+    "type": "NTH_VISIT",
+    "effectType": "ITEM_PERCENT",
+    "conditions": {
+      "productIds": [
+        "SHIRT"
+      ],
+      "visit": {
+        "nth": 3
+      }
+    },
+    "effect": {
+      "basisPoints": 1000
+    }
+  }
+]

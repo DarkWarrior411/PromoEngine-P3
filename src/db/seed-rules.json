@@ -1,0 +1,54 @@
+[
+  {
+    "id": "SEED_SHIRT_40",
+    "name": "40 percent off shirts",
+    "type": "ITEM_PERCENT",
+    "priority": 20,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": "APPAREL",
+    "conditions": { "productIds": ["SHIRT"] },
+    "effect": { "basisPoints": 4000 }
+  },
+  {
+    "id": "SEED_B2G1",
+    "name": "Buy two shirts, get a cap free",
+    "type": "BUY_X_GET_Y",
+    "priority": 10,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": "APPAREL",
+    "conditions": {
+      "buy": { "productIds": ["SHIRT"], "quantity": 2 },
+      "get": { "productIds": ["CAP"], "quantity": 1, "selection": "CHEAPEST" }
+    },
+    "effect": { "discountBasisPoints": 10000 }
+  },
+  {
+    "id": "SEED_BUNDLE",
+    "name": "Shirt and cap bundle",
+    "type": "BUNDLE_PRICE",
+    "priority": 5,
+    "active": true,
+    "stackable": false,
+    "exclusivityGroup": "BUNDLE",
+    "conditions": {
+      "items": [
+        { "productIds": ["SHIRT"], "quantity": 1 },
+        { "productIds": ["CAP"], "quantity": 1 }
+      ]
+    },
+    "effect": { "bundlePriceMinor": 2500 }
+  },
+  {
+    "id": "SEED_ORDER_200",
+    "name": "200 off above 2000",
+    "type": "ORDER_THRESHOLD",
+    "priority": 1,
+    "active": true,
+    "stackable": true,
+    "exclusivityGroup": null,
+    "conditions": { "minimumSubtotalMinor": 2000 },
+    "effect": { "discountType": "FIXED", "amountMinor": 200 }
+  }
+]

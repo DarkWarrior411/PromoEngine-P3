@@ -1,0 +1,42 @@
+{
+  "expect": {
+    "path": "rules[1].id",
+    "code": "DUPLICATE_ID"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": false,
+      "exclusivityGroup": null,
+      "id": "R_PCT",
+      "type": "ITEM_PERCENT",
+      "conditions": {
+        "productIds": [
+          "SHIRT"
+        ]
+      },
+      "effect": {
+        "basisPoints": 4000
+      }
+    },
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": false,
+      "exclusivityGroup": null,
+      "id": "R_PCT",
+      "type": "ITEM_PERCENT",
+      "conditions": {
+        "productIds": [
+          "SHIRT"
+        ]
+      },
+      "effect": {
+        "basisPoints": 4000
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "expect": {
+    "path": "rules[0].effect.amountMinor",
+    "code": "AMOUNT_EXCEEDS_MINIMUM"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": true,
+      "exclusivityGroup": null,
+      "id": "R_ORDER",
+      "type": "ORDER_THRESHOLD",
+      "conditions": {
+        "minimumSubtotalMinor": 2000
+      },
+      "effect": {
+        "discountType": "FIXED",
+        "amountMinor": 2001
+      }
+    }
+  ]
+}

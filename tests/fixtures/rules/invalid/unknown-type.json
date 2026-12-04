@@ -1,0 +1,25 @@
+{
+  "expect": {
+    "path": "rules[0].type",
+    "code": "UNKNOWN_TYPE"
+  },
+  "rules": [
+    {
+      "name": "n",
+      "priority": 1,
+      "active": true,
+      "stackable": false,
+      "exclusivityGroup": null,
+      "id": "R_PCT",
+      "type": "FREE_LUNCH",
+      "conditions": {
+        "productIds": [
+          "SHIRT"
+        ]
+      },
+      "effect": {
+        "basisPoints": 4000
+      }
+    }
+  ]
+}
