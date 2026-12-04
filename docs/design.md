@@ -8,6 +8,7 @@ Single-currency deployment (`CURRENCY`, default `INR`), no UI, and no admin auth
 
 ```
 client -> HTTP /api/v1 -> routes/controllers (Zod) -> services
+  |-- visits      -> transactional visit ingestion (idempotent) -> visits row
   |-- quotes      -> pricing-engine (pure, worker_threads) -> quotes row
   |-- rules       -> publish (1 tx + NOTIFY)
   |-- redemption  -> claims, orders (DB locks + idempotency_keys)
@@ -23,22 +24,22 @@ repositories (SQL) -> PostgreSQL 16 | workers: claim-expiry
 - `quotes`: request, priced result, rule-set version, resolved context (`asOf`, visits). Replay reads only this row.
 - `orders`, `order_lines`: redeemed quote with per-unit discount allocations.
 - `promotion_claims`: `PENDING | REDEEMED | CANCELLED | EXPIRED`; partial unique index enforces at most one `PENDING` claim per `(customer_id, promotion_id)`.
-- `customer_promotion_state`: lock target per `(customer_id, promotion_id)`; `visits`, `idempotency_keys`.
+- `customer_promotion_state`: lock target per `(customer_id, promotion_id)`; `visits` (`POST /api/v1/visits`), `idempotency_keys`.
 
 ## Consistency Model and Version Activation
 
 Snapshot activation is **atomic per request/replica with bounded propagation** (not simultaneous cutover):
 
-1. Publish runs in one transaction: validates rules, updates `system_config`, and queues `NOTIFY rule_set_published`.
-2. Each replica listens on a dedicated connection, loads and compiles the new version, and atomically swaps one in-memory reference. A 1 s poll recovers missed notifications.
-3. Quote creation reads the active reference once and records `rule_set_version`, so a quote never mixes rule versions. Replicas converge within NOTIFY/poll latency. Failed loads retain the last good snapshot.
+1. Publish runs in one transaction (`FOR UPDATE` on `system_config`): validates rules, assigns monotonic version, updates pointer, and queues `NOTIFY rule_set_published`.
+2. Each replica listens on a dedicated connection, verifies hash/rules, compiles the immutable snapshot, and atomically swaps one reference (only if `active.version > snap.version`). A 1 s poll recovers missed notifications.
+3. Quote creation reads the active reference once and records `rule_set_version`, so a quote never mixes rule versions. Unavailable replicas do not block publish and converge upon reconnect.
 
 ## Best-Price Algorithm, Semantics, and Trace
 
 - **Exact branch-and-bound**: Enumerates count patterns per line; prunes with strict `<` so equal-total ties reach the deterministic comparator: lower total -> higher priority -> lexicographically smaller rule ID -> smaller pattern ID. Exceeding `MAX_SEARCH_NODES` (1,000,000) returns HTTP 422 `ComplexityError` (never a partial price).
 - **Strict `BUY_X_GET_Y` (`CHEAPEST`)**: After reserving buy units, remaining eligible get-units are sorted by unit price ascending (stable `lineId`/`idx` tie-break). Only the cheapest eligible tier(s) are selected; equal-price boundary ties are explored deterministically, and a strictly dearer unit is never freed while a cheaper eligible unit is available.
 - **Non-beneficial `BUNDLE_PRICE`**: When `bundlePriceMinor >= qualifying bundle gross`, the bundle produces no discount, is not applied, and is explained in `trace.rejected`.
-- **`visit.nth` range**: Validated as a positive integer `1..10000` (`MAX_VISIT_NTH`).
+- **`visit.nth` range**: Validated as a positive integer `1..10000` (`MAX_VISIT_NTH`); visits are ingested transactionally via `POST /api/v1/visits`.
 - **Trace**: `applied` and `rejected` (sorted by rule ID) plus `notApplicableCount` (active rules excluded before candidate generation due to nonmatching item or order-scope selectors, without double-counting `rejected`).
 
 ## Exact Money and Refund Allocation
@@ -49,7 +50,7 @@ All currency is integer minor units (no floats). Percent item discounts use `flo
 
 | Failure | Behavior |
 |---|---|
-| Missing/blank `Idempotency-Key` | HTTP 400 `IDEMPOTENCY_KEY_REQUIRED` on publish, redeem, confirm, cancel; no mutation. |
+| Missing/blank `Idempotency-Key` | HTTP 400 `IDEMPOTENCY_KEY_REQUIRED` on publish, visit, redeem, confirm, cancel; no mutation. |
 | Reused key with different body | HTTP 409 `IDEMPOTENCY_KEY_REUSED`. |
 | Search exceeds `MAX_SEARCH_NODES` | HTTP 422 `PRICING_COMPLEXITY_EXCEEDED`; no partial result. |
 | Snapshot load fails / NOTIFY lost | Keeps last good snapshot; 1 s poll converges. |
@@ -58,5 +59,5 @@ All currency is integer minor units (no floats). Percent item discounts use `flo
 
 ## Measured Performance and Deliberate Cuts
 
-- **Benchmark (`docs/load-results.txt`)**: 30 lines, 500 rules, 5000 products, 200 rps, 30 s, 1 replica on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0` (4 vCPUs shared by app, `embedded-postgres`, and `autocannon`; 3 pricing workers): `5996` responses, `199.9` rps, `0` errors, `p50 32.0 ms`, `p95 82.8 ms` (`50 ms` target missed due to 4-vCPU contention), `p99 126.0 ms`. (Historical pre-optimization run: `144.7 ms` p95.)
-- **Deliberately left out**: Item-rule stacking (`stackable: true` only on `ORDER_THRESHOLD`), multi-currency, admin auth, UI, and Docker Compose execution (not verified on this machine).
+- **Benchmark (`docs/load-results.txt`)**: 30 lines, 500 rules, 5000 products, 200 rps, 30 s, 1 replica on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`: `5473` responses, `182.4` rps, `0` errors, `p50 35.5 ms`, `p95 190.0 ms` (`50 ms` target MISSED), `p99 291.5 ms`. Profiling proves pure `priceCart()` takes `0.36 ms` p50 / `1.13 ms` p95; the bottleneck is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared across 4 vCPUs. (Historical pre-optimization run: `144.7 ms` p95.)
+- **Deliberately left out**: Item-rule stacking (`stackable: true` only on `ORDER_THRESHOLD`), multi-currency, admin auth, and UI. Docker Compose (`db`, `app1`, `app2`) is verified.

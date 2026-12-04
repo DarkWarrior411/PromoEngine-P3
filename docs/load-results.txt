@@ -1,4 +1,4 @@
-2026-12-04T16:21:20.703Z
+2026-12-04T20:08:14.162Z
 {
   "profile": {
     "lines": 30,
@@ -11,13 +11,13 @@
     "connections": 20
   },
   "machine": "12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32 10.0.26300, node v22.20.0",
-  "responses": 5996,
-  "throughputRps": 199.9,
+  "responses": 5473,
+  "throughputRps": 182.4,
   "latencyMs": {
-    "p50": 31.9858,
-    "p95": 82.8074,
-    "p99": 126.0445,
-    "max": 518.762
+    "p50": 35.5433,
+    "p95": 189.9756,
+    "p99": 291.528,
+    "max": 633.4225
   },
   "non2xx": 0,
   "errors": 0,

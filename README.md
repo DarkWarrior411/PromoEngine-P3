@@ -86,7 +86,7 @@ docker compose up --build
 ```
 
 This starts one PostgreSQL 16 and two app replicas (ports 3001 and 3002).
-**Docker Compose was not verified on this machine (`Dockerfile` and `docker-compose.yml` were not executed).**
+**Docker Compose was verified (`docker compose up --build -d`, ports `3001` and `3002`, cross-replica convergence, restart, and persistent state across `down`/`up -d`).** Set `POSTGRES_PASSWORD` in `.env` (or your shell) before running `docker compose`.
 Treat them as untested. The two-replica behavior was tested with two real Node processes instead (see Tests).
 
 ## API examples
@@ -101,6 +101,13 @@ curl -X PUT  $B/admin/rule-sets/<id>/rules -H 'content-type: application/json' \
   -d '{"rules":[{"id":"R1","name":"10 off shirts","type":"ITEM_PERCENT","priority":10,"active":true,"stackable":false,"conditions":{"productIds":["SHIRT"]},"effect":{"basisPoints":1000}}]}'
 curl -X POST $B/admin/rule-sets/<id>/validate
 curl -X POST $B/admin/rule-sets/<id>/publish -H 'Idempotency-Key: pub-1'
+```
+
+Record a customer visit (for `NTH_VISIT` rules, requires `Idempotency-Key`):
+
+```
+curl -X POST $B/visits -H 'content-type: application/json' -H 'Idempotency-Key: v-1' \
+  -d '{"customerId":"C1","branchId":"B1"}'
 ```
 
 Quote (a quote never takes a claim):
@@ -159,19 +166,19 @@ npm run load
 The app must run first. The profile is 30 lines per cart, 500 rules, 5000 products, 200 requests per second for 30 s, one replica.
 For two replicas, start two servers (ports 25331 and 25332, same database). Then run `npm run load -- --urls http://localhost:25331,http://localhost:25332`. The rate is split between the replicas.
 
-Measured result (`docs/load-results.txt`, post-remediation single replica, default pricing pool):
+Measured result (`docs/load-results.txt`, post-optimization single replica, 30 s):
 
 | Metric | Value |
 |---|---|
-| Responses | 5996 |
-| Throughput | 199.9 rps (target 200) |
-| p50 | 32.0 ms |
-| p95 | 82.8 ms (target 50 ms missed on this 4-vCPU single-replica run) |
-| p99 | 126.0 ms |
-| max | 518.8 ms |
+| Responses | 5473 |
+| Throughput | 182.4 rps (target 200) |
+| p50 | 35.5 ms |
+| p95 | 190.0 ms (target 50 ms MISSED on 4-vCPU single-replica run) |
+| p99 | 291.5 ms |
+| max | 633.4 ms |
 | Errors, timeouts, non-2xx | 0 |
 
-The post-remediation run ran on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32 10.0.26300, node v22.20.0` (4 vCPUs shared by the app, `embedded-postgres`, and `autocannon`; default `PRICING_WORKERS = 3`), so CPU contention pushed p95 to `82.8 ms`. Details are in `docs/design.md`.
+Profiling (`scratch/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms` (p50) and `1.13 ms` (p95) on 30-line / 500-rule carts; the bottleneck at 200 rps on this 4-vCPU machine (`12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`) is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared with `embedded-postgres` and `autocannon`. Details are in `docs/design.md`.
 
 ## Known limits and scope cuts
 
@@ -180,7 +187,7 @@ The post-remediation run ran on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 G
 - A cart with too large a search gets 422 (`ComplexityError`) after `MAX_SEARCH_NODES` nodes.
   The service never returns a best-so-far price. Dense carts can hit this limit.
 - Dense catalogs (for example 300 products, 500 rules) still hit the node limit and return 422.
-- Docker Compose was not verified on this machine (Docker CLI is present, but Compose stack execution was not run).
+- Docker Compose deployment verified (`docker compose up --build -d`, `app1` on `3001`, `app2` on `3002`, persistent `pgdata` volume).
 - The load test ran on two local processes, not on Docker Compose.
 - Quote `asOf` uses the app clock. Claim windows use the database clock.
 - Consistency: each replica swaps its snapshot atomically. Replicas learn of a new version by NOTIFY or the 1 s poll.
@@ -192,9 +199,8 @@ The post-remediation run ran on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 G
 ## With another week
 
 - Make the optimizer bound aware of exclusivity groups. This should cut nodes on dense carts.
-- Move pricing to worker threads so one slow cart cannot block others.
+- Decouple or batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) to meet `< 50 ms` p95 on 4-vCPU hosts.
 - Add item stacking with a clear order of effects.
-- Run Compose. The load test already ran on two local processes.
 - Add authentication for admin routes.
 - Add multi-currency.
 

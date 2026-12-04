@@ -1,4 +1,4 @@
-# Two identical replicas and one database. Not run in the build environment (no Docker there).
+# Two identical replicas and one database.
 x-app: &app
   build: .
   depends_on:
@@ -15,6 +15,8 @@ services:
       POSTGRES_USER: promo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: promo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U promo -d promo"]
       interval: 3s
@@ -38,3 +40,6 @@ services:
       REPLICA_ID: app2
     ports:
       - "3002:3002"
+
+volumes:
+  pgdata:

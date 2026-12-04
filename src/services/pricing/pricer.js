@@ -2,15 +2,15 @@
 // size 0 prices in-process. Both modes return the same `{ result, stats }`.
 import { Worker } from 'node:worker_threads';
 import { ComplexityError } from '../../utils/errors.js';
-import { normalizeResult, priceCart } from './pricing-engine.js';
+import { priceCart } from './pricing-engine.js';
 
 const COMPLEXITY = 'PRICING_COMPLEXITY_EXCEEDED';
 
 function inProcess() {
   return {
     async price(args) {
-      const priced = priceCart(args);
-      return { result: normalizeResult(priced), stats: priced.stats };
+      const { stats, ...result } = priceCart(args);
+      return { result, stats };
     },
     async close() {},
   };

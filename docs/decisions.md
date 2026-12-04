@@ -8,7 +8,7 @@ Each entry gives the choice, the reason, and the rejected options. Newest topics
 - **Test and dev ports are 25329 to 25332.** Windows reserves 54309 to 54408, and a bind there fails.
 - **Test folders are `tests/units`, `tests/integration`, `tests/functional`.** The spec says `tests/unit`. The project rule wins.
 - **Exact dependency versions.** No `^` or `~`. The lock file is committed.
-- **Docker files are written but never run.** Docker is not installed on the build machine. The README says so.
+- **Docker Compose verified.** `docker compose up --build -d` verified with PostgreSQL 16 (`pgdata` volume) and two replicas (`app1` on `3001`, `app2` on `3002`).
 
 ## Pricing
 
@@ -34,7 +34,7 @@ Each entry gives the choice, the reason, and the rejected options. Newest topics
 - **`/health` returns its own body.** It returns 503 when the database is down.
 - **Admin routes use a 5 MB body limit.** A 500-rule set can pass the 256 KB default.
 - **Admin routes have no authentication.** This is an assessment cut.
-- **Idempotency key is required on publish, redeem, confirm, and cancel.** Missing or blank keys return HTTP 400 `IDEMPOTENCY_KEY_REQUIRED`. Reusing a key with a different body returns HTTP 409 `IDEMPOTENCY_KEY_REUSED`. A failed request rolls back its key row, so failures are not cached.
+- **Idempotency key is required on publish, visit, redeem, confirm, and cancel.** Missing or blank keys return HTTP 400 `IDEMPOTENCY_KEY_REQUIRED`. Reusing a key with a different body returns HTTP 409 `IDEMPOTENCY_KEY_REUSED`. A failed request rolls back its key row, so failures are not cached.
 
 ## Consistency and redemption
 
