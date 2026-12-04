@@ -1,6 +1,7 @@
 # PromoEngine
 
 PromoEngine is a promotion and pricing service. It is project P3 of the Aptos assessment.
+Repository: https://github.com/DarkWarrior411/PromoEngine-P3
 It takes a cart and returns the lowest valid total. It also returns a trace that explains each choice.
 
 ## What it does
@@ -57,7 +58,7 @@ The app reads these variables. Only `DATABASE_URL` is required.
 | `MAX_SEARCH_NODES` | 1000000 | Search limit. A cart over the limit gets 422 |
 | `BODY_LIMIT`, `ADMIN_BODY_LIMIT` | 256kb, 5mb | JSON body limits |
 
-The app does not load `.env` directly. Docker Compose reads `.env`; copy `.env.example` to `.env` and replace its placeholder passwords before starting Compose. For local development without Docker, set `DEV_PG_PASSWORD` in the shell before running `npm run dev:db`.
+The app does not load `.env` directly. Docker Compose works out of the box without a `.env` file (`POSTGRES_PASSWORD` defaults to `promo_local_pw` for local assessment only); you can optionally copy `.env.example` to `.env` to override it with a URL-safe password. For local development without Docker, set `DEV_PG_PASSWORD` in the shell before running `npm run dev:db`.
 
 ## Run without Docker
 
@@ -79,12 +80,34 @@ There is no separate migration step.
 
 ## Docker
 
+### Start without additional setup
+
 ```
 docker compose up --build
 ```
 
 This starts one PostgreSQL 16 (`db` with persistent `pgdata` volume) and two app replicas (`app1` on port `3001`, `app2` on port `3002`).
-**Docker Compose was independently verified end-to-end** (`docker compose up --build -d`, `/api/v1/health` on both replicas, cross-replica rule publication convergence, quote/replay/redeem/confirm/cancel, `app2` restart, rapid publish ordering with unavailable-replica recovery, and persistent database state across `docker compose down` / `up -d`). Set `POSTGRES_PASSWORD` in `.env` (copy `.env.example` to `.env`) before running `docker compose`.
+
+- A `.env` file is **not** mandatory for local Docker Compose startup (`POSTGRES_PASSWORD` defaults to `promo_local_pw`).
+- That default is suitable only for local assessment and development; production deployments should supply a strong URL-safe `POSTGRES_PASSWORD` (e.g., via `.env`).
+- **Docker Compose was independently verified end-to-end** (health checks, cross-replica convergence, quote/replay/redeem/confirm/cancel, `app2` restart, rapid publish ordering with unavailable-replica recovery, and persistent database state across `docker compose down` / `up -d`).
+
+### Health checks
+
+```
+curl http://localhost:3001/api/v1/health
+curl http://localhost:3002/api/v1/health
+```
+
+Both replicas return HTTP `200` with their respective `replicaId` (`app1` / `app2`) and active snapshot version.
+
+### Shutdown
+
+```
+docker compose down
+```
+
+(`docker compose down` preserves the persistent `pgdata` PostgreSQL volume; avoid `docker compose down -v` unless you intend to wipe database state.)
 
 ## API examples
 

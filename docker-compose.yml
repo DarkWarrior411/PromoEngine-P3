@@ -1,11 +1,12 @@
 # Two identical replicas and one database.
+# Local assessment default password is promo_local_pw; override POSTGRES_PASSWORD in .env for production.
 x-app: &app
   build: .
   depends_on:
     db:
       condition: service_healthy
   environment: &app-env
-    DATABASE_URL: postgres://promo:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/promo
+    DATABASE_URL: postgres://promo:${POSTGRES_PASSWORD:-promo_local_pw}@db:5432/promo
     LOG_LEVEL: info
 
 services:
@@ -13,7 +14,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: promo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-promo_local_pw}
       POSTGRES_DB: promo
     volumes:
       - pgdata:/var/lib/postgresql/data
