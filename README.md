@@ -57,7 +57,7 @@ The app reads these variables. Only `DATABASE_URL` is required.
 | `MAX_SEARCH_NODES` | 1000000 | Search limit. A cart over the limit gets 422 |
 | `BODY_LIMIT`, `ADMIN_BODY_LIMIT` | 256kb, 5mb | JSON body limits |
 
-There is no `.env` loader. Set the variables in the shell.
+The app does not load `.env` directly. Docker Compose reads `.env`; copy `.env.example` to `.env` and replace its placeholder passwords before starting Compose. For local development without Docker, set `DEV_PG_PASSWORD` in the shell before running `npm run dev:db`.
 
 ## Run without Docker
 
@@ -67,7 +67,7 @@ This machine has no Docker. These steps were tested here.
 npm run dev:db
 ```
 
-This starts a local PostgreSQL from `node_modules` (data in `data/pg`) and prints a `DATABASE_URL`.
+Set `DEV_PG_PASSWORD` before this command. It starts a local PostgreSQL from `node_modules` (data in `data/pg`) and prints a `DATABASE_URL` using that password.
 Do not run it as Windows Administrator. `initdb` refuses to run there.
 In a second shell, set `DATABASE_URL` and start the app:
 
