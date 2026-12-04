@@ -7,3 +7,6 @@ data/
 *.log
 coverage/
 *.zip
+.claude/
+CLAUDE.md
+plans/
