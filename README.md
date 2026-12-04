@@ -170,15 +170,15 @@ Measured result (`docs/load-results.txt`, post-optimization single replica, 30 s
 
 | Metric | Value |
 |---|---|
-| Responses | 5473 |
-| Throughput | 182.4 rps (target 200) |
-| p50 | 35.5 ms |
-| p95 | 190.0 ms (target 50 ms MISSED on 4-vCPU single-replica run) |
-| p99 | 291.5 ms |
-| max | 633.4 ms |
+| Responses | 6069 |
+| Throughput | 202.3 rps (target 200) |
+| p50 | 19.30 ms |
+| p95 | 70.15 ms (target 50 ms UNMET on 4-vCPU single-replica run) |
+| p99 | 180.06 ms |
+| max | 626.04 ms |
 | Errors, timeouts, non-2xx | 0 |
 
-Profiling (`scratch/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms` (p50) and `1.13 ms` (p95) on 30-line / 500-rule carts; the bottleneck at 200 rps on this 4-vCPU machine (`12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`) is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared with `embedded-postgres` and `autocannon`. Details are in `docs/design.md`.
+Profiling (`scratch/profile-quote.mjs`) shows pure `priceCart()` takes `0.36 ms` (p50) and `1.13 ms` (p95) on 30-line / 500-rule carts; the bottleneck at 200 rps on this 4-vCPU machine (`12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32, node v22.20.0`, CPU `66.7%`, Mem `13,808/16,052 MiB`) is synchronous PostgreSQL `INSERT INTO quotes` WAL flush contention shared with `embedded-postgres` and `autocannon`. Next optimization: decouple/batch non-financial quote persistence (`synchronous_commit = off` or async quote writer) and separate DB/load-generator hosts. Details are in `docs/design.md`.
 
 ## Known limits and scope cuts
 

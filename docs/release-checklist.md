@@ -13,7 +13,7 @@ Checked 2026-12-05 on Windows 11 (`12th Gen Intel(R) Core(TM) i7-12650H x4`, 15.
 | `npm run lint` | PASS (`eslint .`, exit code `0`) |
 | `node --check` (all `.js` in `src/`, `harness/`, `scripts/`) | PASS (exit code `0`) |
 | `docker compose up --build -d` (`app1`:3001, `app2`:3002, `db`) | PASS (health, publish convergence, quote/replay/redeem/confirm, restart, `down`/`up -d` persistence) |
-| `npm run load` (`docs/load-results.txt`) | `5473` responses, `182.4` rps, `0` errors, `p50 35.5 ms`, `p95 190.0 ms` (`50 ms` target MISSED on 4-vCPU single-replica run) |
+| `npm run load` (`docs/load-results.txt`) | `6069` responses, `202.3` rps, `0` errors, `p50 19.30 ms`, `p95 70.15 ms` (`50 ms` target UNMET on 4-vCPU single-replica run), `p99 180.06 ms` |
 
 ## Checklist Items
 
