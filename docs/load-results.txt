@@ -1,0 +1,28 @@
+2026-12-04T16:21:20.703Z
+{
+  "profile": {
+    "lines": 30,
+    "rules": 500,
+    "products": 5000,
+    "seed": 1,
+    "targetRps": 200,
+    "durationS": 30,
+    "replicas": 1,
+    "connections": 20
+  },
+  "machine": "12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32 10.0.26300, node v22.20.0",
+  "responses": 5996,
+  "throughputRps": 199.9,
+  "latencyMs": {
+    "p50": 31.9858,
+    "p95": 82.8074,
+    "p99": 126.0445,
+    "max": 518.762
+  },
+  "non2xx": 0,
+  "errors": 0,
+  "timeouts": 0,
+  "badBodies": 0,
+  "result": "PASS",
+  "p95Target50ms": "MISSED"
+}

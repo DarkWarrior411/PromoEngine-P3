@@ -21,8 +21,8 @@ const cartCount = Number(opt('carts', 300));
 const connections = Number(opt('connections', 20));
 const api = (url, path) => `${url}/api/v1${path}`;
 
-async function call(url, method, path, body) {
-  const res = await fetch(api(url, path), { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+async function call(url, method, path, body, headers = {}) {
+  const res = await fetch(api(url, path), { method, headers: { 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
   const json = await res.json();
   if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${JSON.stringify(json)}`);
   return json;
@@ -31,7 +31,7 @@ async function call(url, method, path, body) {
 async function publish(rules) {
   const draft = await call(urls[0], 'POST', '/admin/rule-sets', { name: `load-seed-${seed}` });
   await call(urls[0], 'PUT', `/admin/rule-sets/${draft.id}/rules`, { rules });
-  return call(urls[0], 'POST', `/admin/rule-sets/${draft.id}/publish`);
+  return call(urls[0], 'POST', `/admin/rule-sets/${draft.id}/publish`, undefined, { 'Idempotency-Key': `load-pub-${seed}-${Date.now()}` });
 }
 
 async function waitForVersion(version) {
@@ -84,6 +84,8 @@ const out = {
 out.result = non2xx === 0 && times.length > 0 ? 'PASS' : 'FAIL';
 out.p95Target50ms = out.latencyMs.p95 <= 50 ? 'met' : 'MISSED';
 console.log(JSON.stringify(out, null, 2));
+const reportText = `${new Date().toISOString()}\n${JSON.stringify(out, null, 2)}\n`;
+fs.writeFileSync(new URL('../docs/load-results.txt', import.meta.url), reportText);
 fs.mkdirSync(new URL('../temp/promoengine/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL('../temp/promoengine/load-results.txt', import.meta.url), `${new Date().toISOString()}\n${JSON.stringify(out, null, 2)}\n`);
+fs.writeFileSync(new URL('../temp/promoengine/load-results.txt', import.meta.url), reportText);
 process.exit(out.result === 'PASS' ? 0 : 1);

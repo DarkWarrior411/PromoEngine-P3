@@ -6,8 +6,10 @@ It takes a cart and returns the lowest valid total. It also returns a trace that
 ## What it does
 
 - It prices a cart with an exact branch and bound search. It does not use a greedy method.
-- It supports five effect types: item percent, item fixed, buy X get Y, bundle price, and order threshold.
-  Two wrapper types add customer conditions: Nth visit and once per 30 days.
+- It supports five effect types: item percent, item fixed, buy X get Y (`CHEAPEST` strictly selects the cheapest eligible remaining get-unit(s), exploring only equal-price boundary ties), bundle price (produces no discount and is not applied when `bundlePriceMinor >= qualifying bundle gross`), and order threshold.
+  Two wrapper types add customer conditions: Nth visit (`visit.nth` integer `1..10000`, trusting client `visitsThisMonth` only when `TRUST_CLIENT_CONTEXT=true`) and once per 30 days.
+- Quote traces include `applied`, `rejected`, and `notApplicableCount` (count of active rules excluded before candidate generation because their item or order-scope selectors do not match the cart, without double-counting `rejected`).
+- Mutating endpoints (`publish`, `redeem`, `confirm`, `cancel`) require an `Idempotency-Key` header (1–200 chars; missing/blank returns HTTP 400 `IDEMPOTENCY_KEY_REQUIRED`; body mismatch returns HTTP 409 `IDEMPOTENCY_KEY_REUSED`).
 - It splits order discounts with the largest remainder method. The parts always add up to the total.
 - Admins publish immutable rule versions. Each replica swaps to the new version in one atomic step.
 - A quote stores its rule version and context. A replay gives the same result.
@@ -84,7 +86,7 @@ docker compose up --build
 ```
 
 This starts one PostgreSQL 16 and two app replicas (ports 3001 and 3002).
-**Docker is not installed on the build machine. `Dockerfile` and `docker-compose.yml` were never run.**
+**Docker Compose was not verified on this machine (`Dockerfile` and `docker-compose.yml` were not executed).**
 Treat them as untested. The two-replica behavior was tested with two real Node processes instead (see Tests).
 
 ## API examples
@@ -143,7 +145,7 @@ Its database name must end in `_test`, or the run stops. If it is not set, the t
 That needs no Docker. If a killed run keeps port 25329, set `TEST_PG_PORT` to another port. Test ports are 25329 to 25332. (Windows reserves 54309 to 54408.)
 Single test: `npx jest tests/units/optimizer.test.js -t "name"`.
 
-Final run results are in `plans/promoengine/release-checklist.md`.
+Final run results are in `docs/release-checklist.md`.
 
 ## Harness and load test
 
@@ -157,33 +159,19 @@ npm run load
 The app must run first. The profile is 30 lines per cart, 500 rules, 5000 products, 200 requests per second for 30 s, one replica.
 For two replicas, start two servers (ports 25331 and 25332, same database). Then run `npm run load -- --urls http://localhost:25331,http://localhost:25332`. The rate is split between the replicas.
 
-Measured result (`temp/promoengine/load-results.txt`, default pricing pool):
+Measured result (`docs/load-results.txt`, post-remediation single replica, default pricing pool):
 
 | Metric | Value |
 |---|---|
-| Responses | 6000 |
-| Throughput | 200 rps (target 200) |
-| p50 | 17.7 ms |
-| p95 | 28.6 ms (target 50 ms met) |
-| p99 | 43.0 ms |
-| max | 195.9 ms |
+| Responses | 5996 |
+| Throughput | 199.9 rps (target 200) |
+| p50 | 32.0 ms |
+| p95 | 82.8 ms (target 50 ms missed on this 4-vCPU single-replica run) |
+| p99 | 126.0 ms |
+| max | 518.8 ms |
 | Errors, timeouts, non-2xx | 0 |
 
-Two replicas (same profile, 200 rps in total, 5 pricing workers each):
-
-| Metric | Value |
-|---|---|
-| Responses | 6000 |
-| Throughput | 200 rps (target 200) |
-| p50 | 12.3 ms |
-| p95 | 18.6 ms (target 50 ms met) |
-| p99 | 28.5 ms |
-| max | 321.2 ms |
-| Errors, timeouts, non-2xx | 0 |
-| Convergence | Both replicas reported snapshot version 16 in /health after the publish. |
-
-Before the optimizer bound fix and the worker pool: p50 29.3 ms, p95 155.1 ms, p99 441.8 ms, 187.7 rps. Details are in `docs/design.md`.
-The machine: Intel i5-12450HX, 15.7 GiB, Windows 11, Node 22.12.
+The post-remediation run ran on `12th Gen Intel(R) Core(TM) i7-12650H x4, 15.7 GiB, win32 10.0.26300, node v22.20.0` (4 vCPUs shared by the app, `embedded-postgres`, and `autocannon`; default `PRICING_WORKERS = 3`), so CPU contention pushed p95 to `82.8 ms`. Details are in `docs/design.md`.
 
 ## Known limits and scope cuts
 
@@ -192,7 +180,7 @@ The machine: Intel i5-12450HX, 15.7 GiB, Windows 11, Node 22.12.
 - A cart with too large a search gets 422 (`ComplexityError`) after `MAX_SEARCH_NODES` nodes.
   The service never returns a best-so-far price. Dense carts can hit this limit.
 - Dense catalogs (for example 300 products, 500 rules) still hit the node limit and return 422.
-- Docker files were never run. Docker is not installed here.
+- Docker Compose was not verified on this machine (Docker CLI is present, but Compose stack execution was not run).
 - The load test ran on two local processes, not on Docker Compose.
 - Quote `asOf` uses the app clock. Claim windows use the database clock.
 - Consistency: each replica swaps its snapshot atomically. Replicas learn of a new version by NOTIFY or the 1 s poll.

@@ -34,7 +34,7 @@ Each entry gives the choice, the reason, and the rejected options. Newest topics
 - **`/health` returns its own body.** It returns 503 when the database is down.
 - **Admin routes use a 5 MB body limit.** A 500-rule set can pass the 256 KB default.
 - **Admin routes have no authentication.** This is an assessment cut.
-- **Idempotency key is optional on publish, redeem, confirm, and cancel.** A failed request rolls back its key row, so failures are not cached.
+- **Idempotency key is required on publish, redeem, confirm, and cancel.** Missing or blank keys return HTTP 400 `IDEMPOTENCY_KEY_REQUIRED`. Reusing a key with a different body returns HTTP 409 `IDEMPOTENCY_KEY_REUSED`. A failed request rolls back its key row, so failures are not cached.
 
 ## Consistency and redemption
 
@@ -52,5 +52,5 @@ Each entry gives the choice, the reason, and the rejected options. Newest topics
 - **Profile:** 30 lines, 500 generated rules, 5000 products, 300 carts, 200 rps, 30 s, one replica.
 - **Catalog size sets density.** With 3000 products, the single process collapsed. Both results are kept in the project notes.
 - **Percentiles come from per-response times.** autocannon has no p95.
-- **Result:** p95 was 144.7 ms. The 50 ms target was missed. See `docs/design.md`.
+- **Historical pre-optimization result:** An early in-process run before the tighter order bound and worker pool measured p95 144.7 ms (50 ms target missed). See `docs/design.md` and `docs/load-results.txt` for the current post-remediation benchmark.
 - **Functional tests start two real processes** on ports 25331 and 25332. Each test publishes its own version. It does not assume version numbers.

@@ -8,10 +8,10 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects units integration --runInBand",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects units integration --runInBand --forceExit",
     "test:unit": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects units",
-    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects integration --runInBand",
-    "test:functional": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects functional --runInBand",
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects integration --runInBand --forceExit",
+    "test:functional": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects functional --runInBand --forceExit",
     "harness": "node harness/run-golden.js",
     "load": "node harness/load-test.js",
     "lint": "eslint .",
